@@ -1,0 +1,9 @@
+# Este repo es público: solo la interfaz. Nada de datos ni credenciales.
+/ideas/
+/adjuntos/
+.env*
+*.token
+*.pem
+*.key
+node_modules/
+.DS_Store

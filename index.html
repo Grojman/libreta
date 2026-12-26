@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src https://api.github.com; form-action 'none'; base-uri 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#8a5a33">
+  <title>Libreta</title>
+  <link rel="icon" href="img/icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/libreta.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <noscript><p class="sin-js">La libreta necesita JavaScript para funcionar.</p></noscript>
+
+  <main id="portada" class="portada" hidden>
+    <div class="carpeta">
+      <h1>Libreta</h1>
+
+      <form id="form-abrir" autocomplete="off" hidden>
+        <p>Está cerrada. Escribe tu contraseña para abrirla.</p>
+        <label>Contraseña <input id="abrir-contrasena" type="password" required autocomplete="current-password"></label>
+        <p class="error" role="alert"></p>
+        <button class="principal">Abrir la libreta</button>
+        <button type="button" id="olvidar" class="enlace">He olvidado la contraseña</button>
+      </form>
+
+      <form id="form-alta" autocomplete="off" hidden>
+        <p>Conéctala con tu repositorio privado <strong>libreta-datos</strong>. Solo se hace una vez en cada dispositivo.</p>
+        <label>Usuario de GitHub <input id="alta-usuario" required autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="39"></label>
+        <label>Token fine-grained <input id="alta-token" type="password" required autocomplete="off" placeholder="github_pat_…"></label>
+        <label>Contraseña nueva <input id="alta-contrasena" type="password" required autocomplete="new-password" aria-describedby="ayuda-contrasena"></label>
+        <p id="ayuda-contrasena" class="ayuda">14 caracteres como mínimo; varias palabras sueltas funcionan bien. Cifra tu token y no se puede recuperar.</p>
+        <label>Repite la contraseña <input id="alta-repetida" type="password" required autocomplete="new-password"></label>
+        <p class="error" role="alert"></p>
+        <button class="principal">Conectar</button>
+      </form>
+    </div>
+  </main>
+
+  <main id="mesa" class="mesa" hidden>
+    <header class="barra">
+      <h1>Libreta</h1>
+      <input id="buscar" type="search" placeholder="Buscar" aria-label="Buscar ideas" autocomplete="off">
+      <button id="ver-filtros" aria-expanded="false" aria-controls="filtros">Filtros</button>
+      <button id="bloquear">Bloquear</button>
+      <button id="ver-menu" popovertarget="menu">Más</button>
+    </header>
+    <div id="menu" class="menu" popover>
+      <button id="actualizar">Buscar cambios ahora</button>
+      <button id="tema">Tema</button>
+      <button id="cambiar-token">Cambiar el token</button>
+      <button id="desconectar">Olvidar este dispositivo</button>
+    </div>
+    <div id="filtros" class="filtros" hidden>
+      <label>Libro <select id="filtro-libro"></select></label>
+      <label>Etiqueta <select id="filtro-etiqueta"></select></label>
+      <label>Estado <select id="filtro-estado"></select></label>
+      <button id="limpiar">Quitar filtros</button>
+    </div>
+
+    <section class="fichero" aria-label="Fichero de ideas">
+      <div id="tira" class="tira" role="tablist" aria-label="Ideas"></div>
+      <div id="escenario" class="escenario"></div>
+      <div class="frente">
+        <button id="anterior" class="paso" aria-label="Ficha anterior">‹</button>
+        <p id="rotulo" class="rotulo" role="status"></p>
+        <button id="siguiente" class="paso" aria-label="Ficha siguiente">›</button>
+        <button id="nueva" class="principal" aria-label="Nueva idea">Nueva<span> idea</span></button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="editor" class="editor" aria-labelledby="editor-titulo">
+    <form id="form-editor" autocomplete="off">
+      <header>
+        <button type="button" id="editor-cancelar">Cancelar</button>
+        <h2 id="editor-titulo"></h2>
+        <button class="principal" id="editor-guardar">Guardar</button>
+      </header>
+      <p id="editor-aviso" class="franja" role="status" hidden></p>
+      <div class="campos">
+        <label class="ancho">Título <input id="e-titulo" required maxlength="200"></label>
+        <label>Libro <input id="e-libro" list="libros" maxlength="120"></label>
+        <label>Estado <select id="e-estado"></select></label>
+        <label class="ancho">Etiquetas, separadas por comas <input id="e-etiquetas" autocapitalize="none"></label>
+      </div>
+      <datalist id="libros"></datalist>
+      <div class="herramientas">
+        <div class="modos" role="group" aria-label="Modo">
+          <button type="button" id="modo-escribir" aria-pressed="true">Escribir</button>
+          <button type="button" id="modo-ver" aria-pressed="false">Vista previa</button>
+        </div>
+        <button type="button" id="adjuntar">Adjuntar</button>
+        <input id="archivos" type="file" multiple hidden>
+      </div>
+      <textarea id="e-cuerpo" aria-label="Texto de la idea" placeholder="Escribe aquí. Puedes usar Markdown."></textarea>
+      <div id="e-vista" class="cuerpo vista" hidden></div>
+    </form>
+  </dialog>
+
+  <dialog id="dialogo-token" class="aviso" aria-labelledby="token-titulo">
+    <form id="form-token" autocomplete="off">
+      <h2 id="token-titulo">Cambiar el token</h2>
+      <p id="token-motivo"></p>
+      <p><a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener noreferrer">Abrir los tokens en GitHub</a></p>
+      <label>Token nuevo <input id="token-nuevo" type="password" required autocomplete="off" placeholder="github_pat_…"></label>
+      <p class="error" role="alert"></p>
+      <div class="acciones">
+        <button type="button" id="token-luego">Ahora no</button>
+        <button class="principal">Cambiar el token</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="pregunta" class="aviso" aria-labelledby="pregunta-titulo"></dialog>
+  <div id="brindis" class="brindis" popover="manual" role="status"></div>
+</body>
+</html>
